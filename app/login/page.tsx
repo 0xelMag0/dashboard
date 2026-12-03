@@ -5,12 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { loginMessage } from '@/lib/login-message';
 
-async function readNonce(response: Response): Promise<string> {
-  const body: unknown = await response.json();
-  if (typeof body === 'object' && body !== null && 'nonce' in body && typeof body.nonce === 'string') {
-    return body.nonce;
-  }
-  throw new Error('Bad nonce response');
+function rejectionReason(status: number): string {
+  if (status === 401) return 'Sign-in rejected. Check that this wallet is an admin and the API allows this domain';
+  return 'Sign-in failed. Check the API address and that it is reachable';
 }
 
 export default function LoginPage() {
@@ -24,14 +21,15 @@ export default function LoginPage() {
     try {
       if (!window.ethereum) throw new Error('No wallet found');
       const signer = await new BrowserProvider(window.ethereum).getSigner();
-      const nonce = await readNonce(await fetch('/api/auth/nonce'));
-      const signature = await signer.signMessage(loginMessage(signer.address, nonce, window.location.host));
-      const response = await fetch('/api/auth/login', {
+      const { host, origin } = window.location;
+      const message = loginMessage({ domain: host, origin, address: signer.address, issuedAt: new Date() });
+      const signature = await signer.signMessage(message);
+      const response = await fetch('/api/auth/proof', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ address: signer.address, nonce, signature }),
+        body: JSON.stringify({ message, signature }),
       });
-      if (!response.ok) throw new Error('Sign-in rejected. Check the dashboard domain setting and use https');
+      if (!response.ok) throw new Error(rejectionReason(response.status));
       router.replace('/');
       router.refresh();
     } catch (cause) {

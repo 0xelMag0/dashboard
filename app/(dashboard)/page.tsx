@@ -1,21 +1,22 @@
 import { DailyVolumeChart } from '@/components/DailyVolumeChart';
 import { cell } from '@/lib/format';
-import { DbError } from '@/components/DbError';
-import { getDailyVolume, getOverviewStats, tryQuery, type OverviewData } from '@/lib/queries';
+import { LoadError } from '@/components/LoadError';
+import { getDailyVolume, getOverviewStats, type OverviewData } from '@/lib/api';
+import { loadFromApi } from '@/lib/server-api';
 
 const EMPTY_OVERVIEW: OverviewData = {
-  totalVolume: 0,
-  confirmedVolume: 0,
-  totalRewards: 0,
-  confirmedRewards: 0,
-  referees: 0,
-  referrers: 0,
+  totalVolume: '0',
+  confirmedVolume: '0',
+  totalRewards: '0',
+  confirmedRewards: '0',
+  referees: '0',
+  referrers: '0',
 };
 
 export default async function OverviewPage() {
   const [overview, daily] = await Promise.all([
-    tryQuery(getOverviewStats, EMPTY_OVERVIEW),
-    tryQuery(getDailyVolume, []),
+    loadFromApi(getOverviewStats, EMPTY_OVERVIEW),
+    loadFromApi(getDailyVolume, []),
   ]);
   const stats = overview.data;
   const days = daily.data;
@@ -24,12 +25,12 @@ export default async function OverviewPage() {
     { label: 'Confirmed volume', value: cell(stats.confirmedVolume) },
     { label: 'Total rewards', value: cell(stats.totalRewards) },
     { label: 'Confirmed rewards', value: cell(stats.confirmedRewards) },
-    { label: 'Referrers', value: String(stats.referrers) },
-    { label: 'Referees', value: String(stats.referees) },
+    { label: 'Referrers', value: stats.referrers },
+    { label: 'Referees', value: stats.referees },
   ];
   return (
     <>
-      {(overview.failed || daily.failed) && <DbError />}
+      {(overview.failed || daily.failed) && <LoadError />}
       <section className="stats">
         {cards.map((card) => (
           <div className="card" key={card.label}>

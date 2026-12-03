@@ -1,5 +1,5 @@
 import { cell, fillMissingDays } from '@/lib/format';
-import type { DailyVolume } from '@/lib/queries';
+import type { DailyVolume } from '@/lib/api';
 
 const WIDTH = 1000;
 const HEIGHT = 240;

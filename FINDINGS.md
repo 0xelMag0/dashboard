@@ -1,5 +1,7 @@
 # Findings
 
+> 2026-12-03: the dashboard moved from MySQL and its own session to the third-party admin API. Items about SQL, the database and the old login (1, 2, 4, 5, 9, 12 and the replay shortcut) refer to removed code.
+
 Combined from four reviews (change review, logic review, two full audits). Duplicates are merged.
 Last audit: 2026-12-02. Re-audit found no new issues; line numbers corrected.
 Load assumed: a handful of admins on one small server. Status of all items: **open** (nothing fixed yet).

@@ -1,11 +1,9 @@
-import { cookies } from 'next/headers';
 import { Nav } from '@/components/Nav';
-import { SESSION_COOKIE, readSession } from '@/lib/auth';
 import { shortHex } from '@/lib/format';
+import { currentProof } from '@/lib/server-api';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const store = await cookies();
-  const admin = readSession(store.get(SESSION_COOKIE)?.value);
+  const admin = (await currentProof())?.address;
   return (
     <>
       <header className="topbar">

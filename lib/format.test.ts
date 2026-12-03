@@ -31,7 +31,7 @@ test('parsePage accepts a positive safe integer', () => {
 });
 
 test('parsePage falls back to page 1 for anything else', () => {
-  const invalid = [undefined, ['2', '3'], '0', '-5', '1.5', 'abc', '', '1e21', '9007199254740993'];
+  const invalid = [undefined, ['2', '3'], '0', '-5', '1.5', 'abc', '', '1e21', '9007199254740993', '1000001'];
   for (const value of invalid) assert.equal(parsePage(value), 1, String(value));
 });
 

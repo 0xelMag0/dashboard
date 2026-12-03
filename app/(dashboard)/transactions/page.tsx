@@ -1,15 +1,16 @@
 import { Pager } from '@/components/Pager';
 import { cell, parsePage, shortHex } from '@/lib/format';
-import { DbError } from '@/components/DbError';
-import { getTransactions, tryQuery } from '@/lib/queries';
+import { LoadError } from '@/components/LoadError';
+import { getTransactions } from '@/lib/api';
+import { loadFromApi } from '@/lib/server-api';
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
   const page = parsePage((await searchParams).page);
-  const result = await tryQuery(() => getTransactions(page), { rows: [], hasNext: false });
+  const result = await loadFromApi((client) => getTransactions(client, page), { rows: [], hasNext: false });
   const { rows, hasNext } = result.data;
   return (
     <>
-      {result.failed && <DbError />}
+      {result.failed && <LoadError />}
       <section className="card">
         <h2 className="card-title">Transactions</h2>
         <div className="table-scroll">

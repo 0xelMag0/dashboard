@@ -1,6 +1,8 @@
-import type { Cell, DailyVolume } from './queries';
+import type { Cell, DailyVolume } from './api';
 
 const MS_PER_DAY = 86_400_000;
+// The API answers 400 above this page.
+const LAST_PAGE = 1_000_000;
 
 // Input is sorted ascending 'YYYY-MM-DD'; parsed as UTC so there is no timezone or DST drift.
 export function fillMissingDays(rows: Pick<DailyVolume, 'day' | 'volume'>[]): { day: string; volume: Cell }[] {
@@ -20,7 +22,7 @@ export function fillMissingDays(rows: Pick<DailyVolume, 'day' | 'volume'>[]): { 
 
 export function parsePage(value: string | string[] | undefined): number {
   const page = Number(typeof value === 'string' ? value : '');
-  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
+  return Number.isInteger(page) && page >= 1 && page <= LAST_PAGE ? page : 1;
 }
 
 export function shortHex(value: string): string {

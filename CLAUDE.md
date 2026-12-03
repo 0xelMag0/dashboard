@@ -1,25 +1,26 @@
 # CLAUDE.md
 
 ## Project Overview
-Read-only admin dashboard for the MetaDexa referral program. Next.js App Router, wallet-signature login, MySQL (SELECT-only). Design: @design.md
+Read-only admin dashboard for the MetaDexa referral program. Next.js App Router, wallet-signature sign-in, data from a third-party admin API (`API_URL`). Design: @design.md
 
 ## Tech Stack
-Next.js 16 (App Router), React, TypeScript strict, ethers, mysql2. Only these deps; ask before adding any.
+Next.js 16 (App Router), React, TypeScript strict, ethers. Only these deps; ask before adding any.
 <!-- Language/runtime versions, frameworks, DB, infra, package manager -->
 
 ## Commands
 - Install: npm install
 - Dev: npm run dev
 - Build: npm run build
-- Test: npm test (node --test: auth, format, proxy)
+- Test: npm test (node --test: api, proof, format, proxy)
 - Lint: npm run lint
 - Typecheck: npm run typecheck
-- DB: none (read-only, never write)
+- DB: none (data comes from the API)
 
 ## Architecture
-- lib/auth.ts: nonce, login verify, session cookie (tested). lib/login-message.ts is shared with the client.
-- proxy.ts: auth gate (Next 16 name for middleware.ts). lib/queries.ts: all SQL.
-- app/(dashboard)/: Overview, Referrers, Transactions. app/login, app/api/auth/*.
+- lib/login-message.ts: message the wallet signs. lib/proof.ts: proof parsing and cookie (tested).
+- lib/api.ts: all API reads (tested). lib/server-api.ts: reads the proof cookie, redirects to /login on 401.
+- proxy.ts: proof-cookie gate (Next 16 name for middleware.ts). The API verifies the signature.
+- app/(dashboard)/: Overview, Referrers, Transactions. app/login, app/api/auth/proof.
 <!-- Key directories and responsibilities, entry points, data flow -->
 <!-- TODO: add docs/architecture.md and link it here once it exists -->
 
@@ -76,7 +77,7 @@ Next.js 16 (App Router), React, TypeScript strict, ethers, mysql2. Only these de
 - Never add dependencies without asking
 
 ## Security & Environment
-- DB is SELECT-only; never write
+- The proof is a credential: HttpOnly cookie only, never log it
 - Full rules: @.claude/rules/security-rules.md
 
 
