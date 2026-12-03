@@ -1,0 +1,40 @@
+{
+  "name": "metadexa-admin",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MetaDexa/admin-dashboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MetaDexa/admin-dashboard/issues"
+  },
+  "homepage": "https://github.com/MetaDexa/admin-dashboard#readme",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "mysql2": "^3.26.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
