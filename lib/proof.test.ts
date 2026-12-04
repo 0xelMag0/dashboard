@@ -18,7 +18,7 @@ test('builds the exact message the API expects', () => {
     'admin\\.example\\.test wants you to sign in with your Ethereum account:',
     ADDRESS,
     '',
-    'Metadexa referral login\\. No transaction is sent\\.',
+    'Metadexa admin login\\. No transaction is sent\\.',
     '',
     'URI: https://admin\\.example\\.test',
     'Version: 1',

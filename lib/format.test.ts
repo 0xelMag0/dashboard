@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fillMissingDays, parsePage } from './format.ts';
+import { withSymbol, fillMissingDays, groupThousands, parsePage } from './format.ts';
 
 const days = (rows: { day: string; volume: number }[]) => fillMissingDays(rows).map((row) => row.day);
 
@@ -38,4 +38,20 @@ test('parsePage falls back to page 1 for anything else', () => {
 test('returns rows unchanged when a day cannot be parsed', () => {
   const rows = [{ day: '0000-00-00', volume: 1 }];
   assert.deepEqual(fillMissingDays(rows), rows);
+});
+
+test('groups every three digits with commas', () => {
+  for (const [input, expected] of [['3', '3'], ['3123', '3,123'], ['3123123', '3,123,123'], ['3123123123123', '3,123,123,123,123']]) {
+    assert.equal(groupThousands(input), expected);
+  }
+});
+
+test('divides before formatting and prefixes the symbol', () => {
+  assert.equal(withSymbol('3300000', '$', 33), '$100,000');
+  assert.equal(withSymbol('1000', '$'), '$1,000');
+});
+
+test('leaves a non-numeric value unchanged', () => {
+  assert.equal(withSymbol('n/a', '$'), 'n/a');
+  assert.equal(groupThousands('n/a'), 'n/a');
 });

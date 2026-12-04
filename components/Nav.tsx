@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 const TABS = [
   { href: '/', label: 'Overview' },
@@ -11,6 +11,14 @@ const TABS = [
 
 export function Nav() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function signOut() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.replace('/login');
+    router.refresh();
+  }
+
   return (
     <nav className="nav">
       {TABS.map((tab) => (
@@ -18,6 +26,9 @@ export function Nav() {
           {tab.label}
         </Link>
       ))}
+      <button className="nav-signout" onClick={signOut}>
+        Sign out
+      </button>
     </nav>
   );
 }

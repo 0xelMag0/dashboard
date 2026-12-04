@@ -32,3 +32,14 @@ export function shortHex(value: string): string {
 export function cell(value: Cell): string {
   return value === null ? '—' : String(value);
 }
+
+// shortcut: Number loses precision above 2^53, upgrade to BigInt math if the API sends raw wei.
+export function groupThousands(value: string, divisor = 1): string {
+  const number = Number(value) / divisor;
+  return Number.isFinite(number) ? number.toLocaleString('en-US', { maximumFractionDigits: 2 }) : value;
+}
+
+export function withSymbol(value: string, symbol: string, divisor = 1): string {
+  const grouped = groupThousands(value, divisor);
+  return Number.isFinite(Number(value)) ? `${symbol}${grouped}` : grouped;
+}

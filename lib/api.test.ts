@@ -25,6 +25,11 @@ function client(status: number, body: unknown, seen: Seen = {}): ApiClient {
   return { baseUrl: 'https://api.example.test/', proof, fetcher };
 }
 
+test('accepts an overview with or without a transactions count', async () => {
+  assert.deepEqual(await getOverviewStats(client(200, { ...overview, transactions: '5' })), { ...overview, transactions: '5' });
+  await assert.rejects(getOverviewStats(client(200, { ...overview, transactions: {} })), /unexpected shape/);
+});
+
 test('sends the proof headers to the admin route', async () => {
   const seen: Seen = {};
   assert.deepEqual(await getOverviewStats(client(200, overview, seen)), overview);

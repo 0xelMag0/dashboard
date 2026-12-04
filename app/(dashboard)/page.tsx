@@ -1,8 +1,15 @@
 import { DailyVolumeChart } from '@/components/DailyVolumeChart';
-import { cell } from '@/lib/format';
+import { groupThousands, withSymbol } from '@/lib/format';
 import { LoadError } from '@/components/LoadError';
 import { getDailyVolume, getOverviewStats, type OverviewData } from '@/lib/api';
 import { loadFromApi } from '@/lib/server-api';
+
+const REWARDS_DIVISOR = 33;
+const REWARDS_SYMBOL = '$OP';
+const DEFAULT_TRANSACTIONS = '0 (No info)';
+const REWARDS_BUDGET = 90_000;
+// 1% of confirmed volume.
+const ESTIMATED_EARNED_DIVISOR = 100;
 
 const EMPTY_OVERVIEW: OverviewData = {
   totalVolume: '0',
@@ -20,13 +27,22 @@ export default async function OverviewPage() {
   ]);
   const stats = overview.data;
   const days = daily.data;
+  const confirmedRewards = Number(stats.confirmedRewards) / REWARDS_DIVISOR;
+  const remainingRewards = REWARDS_BUDGET - confirmedRewards;
+  // Three cards per row: volume, then rewards, then the counts.
   const cards = [
-    { label: 'Total volume', value: cell(stats.totalVolume) },
-    { label: 'Confirmed volume', value: cell(stats.confirmedVolume) },
-    { label: 'Total rewards', value: cell(stats.totalRewards) },
-    { label: 'Confirmed rewards', value: cell(stats.confirmedRewards) },
-    { label: 'Referrers', value: stats.referrers },
-    { label: 'Referees', value: stats.referees },
+    { label: 'Total volume', value: withSymbol(stats.totalVolume, '$') },
+    { label: 'Confirmed volume', value: withSymbol(stats.confirmedVolume, '$') },
+    { label: 'Estimated earned amount', value: withSymbol(stats.confirmedVolume, '$', ESTIMATED_EARNED_DIVISOR) },
+    { label: 'Total rewards', value: `${groupThousands(stats.totalRewards, REWARDS_DIVISOR)} ${REWARDS_SYMBOL}` },
+    { label: 'Confirmed rewards', value: `${groupThousands(stats.confirmedRewards, REWARDS_DIVISOR)} ${REWARDS_SYMBOL}` },
+    {
+      label: 'Remaining rewards',
+      value: Number.isFinite(remainingRewards) ? `${groupThousands(String(remainingRewards))} ${REWARDS_SYMBOL}` : '—',
+    },
+    { label: 'Referrers', value: groupThousands(stats.referrers) },
+    { label: 'Referees', value: groupThousands(stats.referees) },
+    { label: 'Transactions', value: groupThousands(String(stats.transactions ?? DEFAULT_TRANSACTIONS)) },
   ];
   return (
     <>

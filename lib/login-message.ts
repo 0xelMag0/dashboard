@@ -20,7 +20,7 @@ export function loginMessage({ domain, origin, address, issuedAt }: SignInDetail
     `${domain} wants you to sign in with your Ethereum account:`,
     address,
     '',
-    'Metadexa referral login. No transaction is sent.',
+    'Metadexa admin login. No transaction is sent.',
     '',
     `URI: ${origin}`,
     'Version: 1',

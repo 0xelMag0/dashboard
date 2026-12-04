@@ -13,6 +13,8 @@ export interface OverviewData {
   confirmedRewards: string;
   referees: string;
   referrers: string;
+  // Older backends do not send it yet.
+  transactions?: Cell;
 }
 
 export interface DailyVolume {
@@ -77,7 +79,7 @@ function pageOf<T>(item: Guard<T>): Guard<Page<T>> {
     isRecord(value) && typeof value.hasNext === 'boolean' && listOf(item)(value.rows);
 }
 
-const isOverview = shape<OverviewData>([
+const hasOverviewTexts = shape<OverviewData>([
   'totalVolume',
   'confirmedVolume',
   'totalRewards',
@@ -85,6 +87,8 @@ const isOverview = shape<OverviewData>([
   'referees',
   'referrers',
 ]);
+const isOverview = (value: unknown): value is OverviewData =>
+  hasOverviewTexts(value) && (value.transactions === undefined || isCell(value.transactions));
 const isDailyVolume = listOf(shape<DailyVolume>(['day'], ['volume']));
 const isReferrerPage = pageOf(shape<ReferrerRow>(['eoaAddress'], ['cumulativeVolume', 'earnedRewards', 'hasClaimedFunds']));
 const isTransactionPage = pageOf(
