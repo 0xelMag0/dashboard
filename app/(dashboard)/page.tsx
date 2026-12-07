@@ -1,3 +1,4 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DailyVolumeChart } from '@/components/DailyVolumeChart';
 import { groupThousands, withSymbol } from '@/lib/format';
 import { LoadError } from '@/components/LoadError';
@@ -47,18 +48,24 @@ export default async function OverviewPage() {
   return (
     <>
       {(overview.failed || daily.failed) && <LoadError />}
-      <section className="stats">
+      <section className="grid gap-6 md:grid-cols-3">
         {cards.map((card) => (
-          <div className="card" key={card.label}>
-            <div className="stat-label">{card.label}</div>
-            <div className="stat-value">{card.value}</div>
-          </div>
+          <Card key={card.label}>
+            <CardHeader>
+              <div className="text-xs font-medium text-muted-foreground">{card.label}</div>
+            </CardHeader>
+            <CardContent className="text-[40px] leading-[1.1] font-bold break-words text-primary">{card.value}</CardContent>
+          </Card>
         ))}
       </section>
-      <section className="card">
-        <h2 className="card-title">Daily volume</h2>
-        <DailyVolumeChart days={days} />
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>Daily volume</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DailyVolumeChart days={days} />
+        </CardContent>
+      </Card>
     </>
   );
 }

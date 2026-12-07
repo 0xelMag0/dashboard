@@ -3,6 +3,9 @@
 import { BrowserProvider } from 'ethers';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { loginMessage } from '@/lib/login-message';
 
 function rejectionReason(status: number): string {
@@ -39,14 +42,22 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login">
-      <div className="card login-card">
-        <h1 className="card-title">MetaDexaAdmin</h1>
-        <button className="button" onClick={signIn} disabled={busy}>
-          Connect wallet and sign
-        </button>
-        {error && <p className="error">{error}</p>}
-      </div>
+    <main className="grid min-h-screen place-items-center p-6">
+      <Card className="w-full max-w-sm text-center">
+        <CardHeader>
+          <CardTitle as="h1" className="text-primary">MetaDexaAdmin</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          <Button onClick={signIn} disabled={busy}>
+            Connect wallet and sign
+          </Button>
+          {error && (
+            <Alert>
+              <AlertDescription>Error: {error}</AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
     </main>
   );
 }

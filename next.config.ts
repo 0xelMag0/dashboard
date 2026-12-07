@@ -1,9 +1,12 @@
 import type { NextConfig } from 'next';
 
+// 'unsafe-eval' in dev only: React dev mode rebuilds call stacks with eval(); production never uses it.
+const scriptSources = process.env.NODE_ENV === 'development' ? "'self' 'unsafe-inline' 'unsafe-eval'" : "'self' 'unsafe-inline'";
+
 // 'unsafe-inline' scripts: Next.js inlines its bootstrap and RSC payload; removing it needs per-request nonces.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src ${scriptSources}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "connect-src 'self'",

@@ -1,42 +1,48 @@
 import { Pager } from '@/components/Pager';
-import { cell, parsePage } from '@/lib/format';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { cell, parsePage, parsePageSize } from '@/lib/format';
 import { LoadError } from '@/components/LoadError';
 import { getReferrers } from '@/lib/api';
 import { loadFromApi } from '@/lib/server-api';
 
-export default async function ReferrersPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
-  const page = parsePage((await searchParams).page);
-  const result = await loadFromApi((client) => getReferrers(client, page), { rows: [], hasNext: false });
+export default async function ReferrersPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; pageSize?: string | string[] }> }) {
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const pageSize = parsePageSize(params.pageSize);
+  const result = await loadFromApi((client) => getReferrers(client, page, pageSize), { rows: [], hasNext: false });
   const { rows, hasNext } = result.data;
   return (
     <>
       {result.failed && <LoadError />}
-      <section className="card">
-        <h2 className="card-title">Referrers</h2>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Address</th>
-                <th>Cumulative volume</th>
-                <th>Earned rewards</th>
-                <th>Claimed</th>
-              </tr>
-            </thead>
-            <tbody>
+      <Card>
+        <CardHeader>
+          <CardTitle>Referrers</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Address</TableHead>
+                <TableHead>Cumulative volume</TableHead>
+                <TableHead>Earned rewards</TableHead>
+                <TableHead>Claimed</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => (
-                <tr key={row.eoaAddress}>
-                  <td>{row.eoaAddress}</td>
-                  <td>{cell(row.cumulativeVolume)}</td>
-                  <td>{cell(row.earnedRewards)}</td>
-                  <td>{Number(row.hasClaimedFunds) ? 'Yes' : 'No'}</td>
-                </tr>
+                <TableRow key={row.eoaAddress}>
+                  <TableCell>{row.eoaAddress}</TableCell>
+                  <TableCell>{cell(row.cumulativeVolume)}</TableCell>
+                  <TableCell>{cell(row.earnedRewards)}</TableCell>
+                  <TableCell>{Number(row.hasClaimedFunds) ? 'Yes' : 'No'}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-        <Pager basePath="/referrers" page={page} hasNext={hasNext} />
-      </section>
+            </TableBody>
+          </Table>
+          <Pager basePath="/referrers" page={page} pageSize={pageSize} hasNext={hasNext} />
+        </CardContent>
+      </Card>
     </>
   );
 }

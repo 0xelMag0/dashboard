@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { withSymbol, fillMissingDays, groupThousands, parsePage } from './format.ts';
+import { withSymbol, fillMissingDays, groupThousands, parsePage, parsePageSize } from './format.ts';
 
 const days = (rows: { day: string; volume: number }[]) => fillMissingDays(rows).map((row) => row.day);
 
@@ -33,6 +33,11 @@ test('parsePage accepts a positive safe integer', () => {
 test('parsePage falls back to page 1 for anything else', () => {
   const invalid = [undefined, ['2', '3'], '0', '-5', '1.5', 'abc', '', '1e21', '9007199254740993', '1000001'];
   for (const value of invalid) assert.equal(parsePage(value), 1, String(value));
+});
+
+test('parsePageSize accepts only the offered sizes', () => {
+  for (const size of [10, 25, 50, 100]) assert.equal(parsePageSize(String(size)), size);
+  for (const value of [undefined, ['10', '25'], '7', '0', 'abc', '', '1e2', '25.0']) assert.equal(parsePageSize(value), 50, String(value));
 });
 
 test('returns rows unchanged when a day cannot be parsed', () => {

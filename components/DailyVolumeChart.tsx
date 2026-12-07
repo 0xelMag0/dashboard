@@ -6,7 +6,7 @@ const HEIGHT = 240;
 const LABEL_SPACE = 20;
 
 export function DailyVolumeChart({ days: rows }: { days: DailyVolume[] }) {
-  if (rows.length === 0) return <p className="error">No data.</p>;
+  if (rows.length === 0) return <p className="text-muted-foreground">No data.</p>;
 
   const days = fillMissingDays(rows);
 

@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 const TABS = [
   { href: '/', label: 'Overview' },
@@ -20,15 +22,22 @@ export function Nav() {
   }
 
   return (
-    <nav className="nav">
+    <nav className="flex h-full flex-1 items-center gap-2 overflow-x-auto">
       {TABS.map((tab) => (
-        <Link key={tab.href} href={tab.href} aria-current={pathname === tab.href ? 'page' : undefined}>
-          {tab.label}
-        </Link>
+        <Button
+          key={tab.href}
+          asChild
+          variant="ghost"
+          className={cn('text-muted-foreground', pathname === tab.href && 'bg-accent text-foreground')}
+        >
+          <Link href={tab.href} aria-current={pathname === tab.href ? 'page' : undefined}>
+            {tab.label}
+          </Link>
+        </Button>
       ))}
-      <button className="nav-signout" onClick={signOut}>
+      <Button variant="ghost" className="ml-auto text-muted-foreground" onClick={signOut}>
         Sign out
-      </button>
+      </Button>
     </nav>
   );
 }

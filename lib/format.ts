@@ -25,6 +25,15 @@ export function parsePage(value: string | string[] | undefined): number {
   return Number.isInteger(page) && page >= 1 && page <= LAST_PAGE ? page : 1;
 }
 
+export const PAGE_SIZES = [10, 25, 50, 100] as const;
+// Matches the page size the API used before it accepted pageSize.
+export const DEFAULT_PAGE_SIZE = 50;
+
+export function parsePageSize(value: string | string[] | undefined): number {
+  // Compare text, not Number(value): '1e2' and '25.0' would otherwise pass as 100 and 25.
+  return PAGE_SIZES.find((allowed) => String(allowed) === value) ?? DEFAULT_PAGE_SIZE;
+}
+
 export function shortHex(value: string): string {
   return value.length > 18 ? `${value.slice(0, 8)}…${value.slice(-6)}` : value;
 }

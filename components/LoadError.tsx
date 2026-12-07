@@ -1,7 +1,9 @@
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
 export function LoadError() {
   return (
-    <p className="card banner" role="alert">
-      Could not load data. Showing default values.
-    </p>
+    <Alert>
+      <AlertDescription>Error: could not load data. Showing default values.</AlertDescription>
+    </Alert>
   );
 }

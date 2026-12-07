@@ -112,9 +112,10 @@ async function read<T>(client: ApiClient, path: string, guard: Guard<T>): Promis
 
 export const getOverviewStats = (client: ApiClient) => read(client, 'overview', isOverview);
 export const getDailyVolume = (client: ApiClient) => read(client, 'daily-volume', isDailyVolume);
-export const getReferrers = (client: ApiClient, page: number) => read(client, `referrers?page=${page}`, isReferrerPage);
-export const getTransactions = (client: ApiClient, page: number) =>
-  read(client, `transactions?page=${page}`, isTransactionPage);
+export const getReferrers = (client: ApiClient, page: number, pageSize: number) =>
+  read(client, `referrers?page=${page}&pageSize=${pageSize}`, isReferrerPage);
+export const getTransactions = (client: ApiClient, page: number, pageSize: number) =>
+  read(client, `transactions?page=${page}&pageSize=${pageSize}`, isTransactionPage);
 
 export interface QueryResult<T> {
   data: T;
