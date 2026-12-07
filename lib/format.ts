@@ -26,8 +26,7 @@ export function parsePage(value: string | string[] | undefined): number {
 }
 
 export const PAGE_SIZES = [10, 25, 50, 100] as const;
-// Matches the page size the API used before it accepted pageSize.
-export const DEFAULT_PAGE_SIZE = 50;
+export const DEFAULT_PAGE_SIZE = 10;
 
 export function parsePageSize(value: string | string[] | undefined): number {
   // Compare text, not Number(value): '1e2' and '25.0' would otherwise pass as 100 and 25.

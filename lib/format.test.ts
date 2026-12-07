@@ -37,7 +37,7 @@ test('parsePage falls back to page 1 for anything else', () => {
 
 test('parsePageSize accepts only the offered sizes', () => {
   for (const size of [10, 25, 50, 100]) assert.equal(parsePageSize(String(size)), size);
-  for (const value of [undefined, ['10', '25'], '7', '0', 'abc', '', '1e2', '25.0']) assert.equal(parsePageSize(value), 50, String(value));
+  for (const value of [undefined, ['10', '25'], '7', '0', 'abc', '', '1e2', '25.0']) assert.equal(parsePageSize(value), 10, String(value));
 });
 
 test('returns rows unchanged when a day cannot be parsed', () => {
