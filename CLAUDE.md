@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project Overview
-Read-only admin dashboard for the MetaDexa referral program. Next.js App Router, wallet-signature sign-in, data from a third-party admin API (`API_URL`). Design: @design.md
+Read-only admin dashboard for the Kromatika referral program. Next.js App Router, wallet-signature sign-in, data from a third-party admin API (`API_URL`). Design: @design.md
 
 ## Tech Stack
 Next.js 16 (App Router), React, TypeScript strict, ethers. Only these deps; ask before adding any.

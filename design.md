@@ -2,7 +2,7 @@
 
 > **Project overrides (from the project brief; these win over the reference below):**
 > - Dark theme only. No light mode, no light footer.
-> - No Binance name, logo or assets. The wordmark is "MetaDexaAdmin".
+> - No Binance name, logo or assets. The wordmark is "Kromatika".
 > - Font: Inter only (no BinanceNova / BinancePlex). Numbers use `font-variant-numeric: tabular-nums`.
 > - No green/red trading colors, no turquoise, no pills, no gradients, no shadows.
 > - Yellow only for: primary button, title, big stat numbers.

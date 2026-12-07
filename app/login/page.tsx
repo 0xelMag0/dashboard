@@ -45,7 +45,7 @@ export default function LoginPage() {
     <main className="grid min-h-screen place-items-center p-6">
       <Card className="w-full max-w-sm text-center">
         <CardHeader>
-          <CardTitle as="h1" className="text-primary">MetaDexaAdmin</CardTitle>
+          <CardTitle as="h1" className="text-primary">Kromatika</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
           <Button onClick={signIn} disabled={busy}>

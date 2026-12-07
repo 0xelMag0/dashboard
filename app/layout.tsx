@@ -4,7 +4,7 @@ import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
-export const metadata: Metadata = { title: 'MetaDexa Admin' };
+export const metadata: Metadata = { title: 'Kromatika' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

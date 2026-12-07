@@ -18,6 +18,7 @@
   --border: #2b3139;
   --input: #2b3139;
   --ring: #707a8a;
+  --scrollbar-thumb: #4a5260;
 }
 
 @theme inline {
@@ -56,6 +57,24 @@
   }
 }
 
-.chart { width: 100%; height: auto; display: block; }
-.chart text { fill: var(--muted-foreground); font-size: 11px; }
-.chart rect { fill: var(--muted-foreground); }
+
+/* Thin flat scrollbars on tables; the sticky header keeps its own background. */
+[data-slot="table-container"] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+[data-slot="table-container"]::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+[data-slot="table-container"]::-webkit-scrollbar-track,
+[data-slot="table-container"]::-webkit-scrollbar-corner {
+  background: transparent;
+}
+[data-slot="table-container"]::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+[data-slot="table-container"]::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}

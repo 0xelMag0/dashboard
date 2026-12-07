@@ -30,12 +30,59 @@ test('accepts an overview with or without a transactions count', async () => {
   await assert.rejects(getOverviewStats(client(200, { ...overview, transactions: {} })), /unexpected shape/);
 });
 
-test('asks the API for the requested page and size', async () => {
-  const seen: Seen = {};
-  await getReferrers(client(200, { rows: [], hasNext: false }, seen), 2, 25);
-  assert.equal(seen.url, 'https://api.example.test/api/admin/referrers?page=2&pageSize=25');
-  await getTransactions(client(200, { rows: [], hasNext: false }, seen), 1, 100);
-  assert.equal(seen.url, 'https://api.example.test/api/admin/transactions?page=1&pageSize=100');
+test('accepts transaction counts and rejects a bad one', async () => {
+  const counts = { transactions: '3', confirmedTransactions: '2', pendingTransactions: 1 };
+  assert.deepEqual(await getOverviewStats(client(200, { ...overview, ...counts })), { ...overview, ...counts });
+  await assert.rejects(getOverviewStats(client(200, { ...overview, pendingTransactions: {} })), /unexpected shape/);
+});
+
+function pagedClient(totalRows: number, urls: string[]): ApiClient {
+  const fetcher: typeof fetch = async (url) => {
+    urls.push(String(url));
+    const apiPage = Number(new URL(String(url)).searchParams.get('page'));
+    const first = (apiPage - 1) * 50;
+    const rows = Array.from({ length: Math.max(0, Math.min(50, totalRows - first)) }, (_, index) => ({
+      eoaAddress: `row${first + index}`,
+      cumulativeVolume: '1',
+      earnedRewards: '1',
+      hasClaimedFunds: 0,
+      time: 't',
+      hash: `row${first + index}`,
+      referrer: 'r',
+      referee: 'e',
+      status: 'PENDING',
+      tokenFrom: null,
+      amount: null,
+      volume: null,
+      tier: null,
+      rewards: null,
+    }));
+    return Response.json({ rows, hasNext: first + 50 < totalRows });
+  };
+  return { baseUrl: 'https://api.example.test/', proof, fetcher };
+}
+
+const addresses = (page: { rows: { hash: string }[] }) => page.rows.map((row) => row.hash);
+
+test('cuts the requested page size out of the API 50-row page', async () => {
+  const urls: string[] = [];
+  const first = await getTransactions(pagedClient(120, urls), 1, 10);
+  assert.deepEqual(addresses(first), Array.from({ length: 10 }, (_, index) => `row${index}`));
+  assert.equal(first.hasNext, true);
+  assert.deepEqual(urls, ['https://api.example.test/api/admin/transactions?page=1']);
+  const sixth = await getTransactions(pagedClient(120, []), 6, 10);
+  assert.deepEqual(addresses(sixth)[0], 'row50');
+});
+
+test('joins two API pages for a 100-row page and reports the last page', async () => {
+  const urls: string[] = [];
+  const page = await getTransactions(pagedClient(120, urls), 1, 100);
+  assert.equal(page.rows.length, 100);
+  assert.equal(page.hasNext, true);
+  assert.equal(urls.length, 2);
+  const last = await getTransactions(pagedClient(120, []), 2, 100);
+  assert.equal(last.rows.length, 20);
+  assert.equal(last.hasNext, false);
 });
 
 test('sends the proof headers to the admin route', async () => {
@@ -52,7 +99,7 @@ test('throws UnauthorizedError on 401', async () => {
 
 test('rejects a server error and an unexpected shape', async () => {
   await assert.rejects(getOverviewStats(client(500, {})), /answered 500/);
-  await assert.rejects(getReferrers(client(200, { rows: [{}], hasNext: false }), 1, 50), /unexpected shape/);
+  await assert.rejects(getReferrers(client(200, { rows: [{}], hasNext: false }), 1, 10), /unexpected shape/);
 });
 
 test('tryQuery falls back and tells a 401 apart', async (context) => {

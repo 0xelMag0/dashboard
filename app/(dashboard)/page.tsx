@@ -1,33 +1,29 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DailyVolumeChart } from '@/components/DailyVolumeChart';
-import { groupThousands, withSymbol } from '@/lib/format';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { TransactionsTable } from '@/components/TransactionsTable';
+import { REWARDS_DIVISOR, REWARDS_SYMBOL, groupThousands, withSymbol } from '@/lib/format';
 import { LoadError } from '@/components/LoadError';
-import { getDailyVolume, getOverviewStats, type OverviewData } from '@/lib/api';
+import { EMPTY_OVERVIEW, getOverviewStats, getTransactions } from '@/lib/api';
 import { loadFromApi } from '@/lib/server-api';
 
-const REWARDS_DIVISOR = 33;
-const REWARDS_SYMBOL = '$OP';
 const DEFAULT_TRANSACTIONS = '0 (No info)';
 const REWARDS_BUDGET = 90_000;
 // 1% of confirmed volume.
 const ESTIMATED_EARNED_DIVISOR = 100;
 
-const EMPTY_OVERVIEW: OverviewData = {
-  totalVolume: '0',
-  confirmedVolume: '0',
-  totalRewards: '0',
-  confirmedRewards: '0',
-  referees: '0',
-  referrers: '0',
-};
+const RECENT_SIZES = [5, 10] as const;
+const DEFAULT_RECENT_SIZE = 5;
 
-export default async function OverviewPage() {
-  const [overview, daily] = await Promise.all([
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ recent?: string | string[] }> }) {
+  const { recent } = await searchParams;
+  // Compare text, not Number(recent), so '5.0' or '1e1' fall back to the default.
+  const recentSize = RECENT_SIZES.find((size) => String(size) === recent) ?? DEFAULT_RECENT_SIZE;
+  const [overview, recentTransactions] = await Promise.all([
     loadFromApi(getOverviewStats, EMPTY_OVERVIEW),
-    loadFromApi(getDailyVolume, []),
+    loadFromApi((client) => getTransactions(client, 1, recentSize), { rows: [], hasNext: false }),
   ]);
   const stats = overview.data;
-  const days = daily.data;
   const confirmedRewards = Number(stats.confirmedRewards) / REWARDS_DIVISOR;
   const remainingRewards = REWARDS_BUDGET - confirmedRewards;
   // Three cards per row: volume, then rewards, then the counts.
@@ -47,7 +43,7 @@ export default async function OverviewPage() {
   ];
   return (
     <>
-      {(overview.failed || daily.failed) && <LoadError />}
+      {(overview.failed || recentTransactions.failed) && <LoadError />}
       <section className="grid gap-6 md:grid-cols-3">
         {cards.map((card) => (
           <Card key={card.label}>
@@ -60,10 +56,20 @@ export default async function OverviewPage() {
       </section>
       <Card>
         <CardHeader>
-          <CardTitle>Daily volume</CardTitle>
+          <CardTitle>Latest transactions</CardTitle>
         </CardHeader>
         <CardContent>
-          <DailyVolumeChart days={days} />
+          <TransactionsTable rows={recentTransactions.data.rows} />
+          <nav aria-label="Latest transactions count" className="mt-4 flex items-center gap-2 text-muted-foreground">
+            Rows:
+            {RECENT_SIZES.map((size) => (
+              <Button key={size} asChild variant={size === recentSize ? 'secondary' : 'ghost'} size="sm">
+                <Link href={`/?recent=${size}`} aria-current={size === recentSize ? 'true' : undefined}>
+                  {size}
+                </Link>
+              </Button>
+            ))}
+          </nav>
         </CardContent>
       </Card>
     </>

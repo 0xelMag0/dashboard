@@ -15,12 +15,18 @@ export interface OverviewData {
   referrers: string;
   // Older backends do not send it yet.
   transactions?: Cell;
+  confirmedTransactions?: Cell;
+  pendingTransactions?: Cell;
 }
 
-export interface DailyVolume {
-  day: string;
-  volume: Cell;
-}
+export const EMPTY_OVERVIEW: OverviewData = {
+  totalVolume: '0',
+  confirmedVolume: '0',
+  totalRewards: '0',
+  confirmedRewards: '0',
+  referees: '0',
+  referrers: '0',
+};
 
 export interface ReferrerRow {
   eoaAddress: string;
@@ -87,9 +93,9 @@ const hasOverviewTexts = shape<OverviewData>([
   'referees',
   'referrers',
 ]);
+const OPTIONAL_COUNTS = ['transactions', 'confirmedTransactions', 'pendingTransactions'] as const;
 const isOverview = (value: unknown): value is OverviewData =>
-  hasOverviewTexts(value) && (value.transactions === undefined || isCell(value.transactions));
-const isDailyVolume = listOf(shape<DailyVolume>(['day'], ['volume']));
+  hasOverviewTexts(value) && OPTIONAL_COUNTS.every((key) => value[key] === undefined || isCell(value[key]));
 const isReferrerPage = pageOf(shape<ReferrerRow>(['eoaAddress'], ['cumulativeVolume', 'earnedRewards', 'hasClaimedFunds']));
 const isTransactionPage = pageOf(
   shape<TransactionRow>(['time', 'hash', 'referrer', 'referee', 'status'], ['tokenFrom', 'amount', 'volume', 'tier', 'rewards']),
@@ -111,11 +117,26 @@ async function read<T>(client: ApiClient, path: string, guard: Guard<T>): Promis
 }
 
 export const getOverviewStats = (client: ApiClient) => read(client, 'overview', isOverview);
-export const getDailyVolume = (client: ApiClient) => read(client, 'daily-volume', isDailyVolume);
-export const getReferrers = (client: ApiClient, page: number, pageSize: number) =>
-  read(client, `referrers?page=${page}&pageSize=${pageSize}`, isReferrerPage);
+// The API pages in fixed blocks of 50 and ignores pageSize, so cut the requested window out of whole API pages.
+const API_PAGE_SIZE = 50;
+
+async function readWindow<Row>(readApiPage: (apiPage: number) => Promise<Page<Row>>, page: number, pageSize: number): Promise<Page<Row>> {
+  const start = (page - 1) * pageSize;
+  const firstApiPage = Math.floor(start / API_PAGE_SIZE) + 1;
+  const lastApiPage = Math.ceil((start + pageSize) / API_PAGE_SIZE);
+  const apiPageNumbers = Array.from({ length: lastApiPage - firstApiPage + 1 }, (_, index) => firstApiPage + index);
+  const apiPages = await Promise.all(apiPageNumbers.map(readApiPage));
+  const rows = apiPages.flatMap((apiPage) => apiPage.rows);
+  const offset = start - (firstApiPage - 1) * API_PAGE_SIZE;
+  const end = offset + pageSize;
+  return { rows: rows.slice(offset, end), hasNext: rows.length > end || apiPages[apiPages.length - 1].hasNext };
+}
+
 export const getTransactions = (client: ApiClient, page: number, pageSize: number) =>
-  read(client, `transactions?page=${page}&pageSize=${pageSize}`, isTransactionPage);
+  readWindow((apiPage) => read(client, `transactions?page=${apiPage}`, isTransactionPage), page, pageSize);
+
+export const getReferrers = (client: ApiClient, page: number, pageSize: number) =>
+  readWindow((apiPage) => read(client, `referrers?page=${apiPage}`, isReferrerPage), page, pageSize);
 
 export interface QueryResult<T> {
   data: T;

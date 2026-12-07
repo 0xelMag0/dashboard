@@ -1,4 +1,4 @@
-# MetaDexaAdmin
+# Kromatika
 
 Read-only admin dashboard. See CLAUDE.md for commands and architecture.
 

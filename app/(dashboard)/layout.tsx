@@ -9,7 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <>
       <header className="h-16 border-b">
         <div className="mx-auto flex h-full max-w-[1440px] items-center gap-4 px-4 md:gap-8 md:px-6">
-          <span className="text-xl font-bold whitespace-nowrap text-primary">MetaDexaAdmin</span>
+          <span className="text-xl font-bold whitespace-nowrap text-primary">Kromatika</span>
           <Nav />
           {admin && (
             <Badge title={admin} className="text-muted-foreground">
