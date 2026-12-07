@@ -1,6 +1,4 @@
 
-See example: https://claude.ai/chat/e19f11bc-5bbe-4fa3-b1f2-7a9d8d48dfb1
-
 Here's a minimal setup with three hooks: block protected files, format after edits, and run tests when Claude finishes.
 
 .claude/settings.json
