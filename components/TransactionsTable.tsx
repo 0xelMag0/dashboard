@@ -22,7 +22,16 @@ export function TransactionsTable({ rows }: { rows: TransactionRow[] }) {
             <TableCell>
               <Badge className={row.status === 'PENDING' ? 'text-muted-foreground' : undefined}>{row.status}</Badge>
             </TableCell>
-            <TableCell title={row.hash}>{shortHex(row.hash)}</TableCell>
+            <TableCell title={row.hash}>
+              <a
+                href={`https://optimistic.etherscan.io/tx/${row.hash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                {shortHex(row.hash)}
+              </a>
+            </TableCell>
             <TableCell>{cell(row.amount)}</TableCell>
             <TableCell>{row.volume === null ? '—' : withSymbol(String(row.volume), '$')}</TableCell>
             <TableCell>{cell(row.tier)}</TableCell>

@@ -37,9 +37,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       label: 'Remaining rewards',
       value: Number.isFinite(remainingRewards) ? `${groupThousands(String(remainingRewards))} ${REWARDS_SYMBOL}` : '—',
     },
-    { label: 'Referrers', value: groupThousands(stats.referrers) },
-    { label: 'Referees', value: groupThousands(stats.referees) },
     { label: 'Transactions', value: groupThousands(String(stats.transactions ?? DEFAULT_TRANSACTIONS)) },
+    { label: 'Referees', value: groupThousands(stats.referees) },
+    { label: 'Referrers', value: groupThousands(stats.referrers) },
   ];
   return (
     <>
